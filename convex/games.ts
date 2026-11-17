@@ -188,7 +188,11 @@ async function _performMove(
     move,
   });
 
-  await aggregate.insert(ctx, move, `${state._id}:${history.length - 1}`, 1);
+  await aggregate.insert(ctx, {
+    key: move,
+    id: `${state._id}:${history.length - 1}`,
+    sumValue: 1,
+  });
 
   await ctx.scheduler.runAfter(0, internal.games.rateMove, {
     gameId: state._id,
@@ -520,8 +524,10 @@ export const getMoveCount = query({
   returns: v.number(),
   handler: async (ctx, { move }) => {
     const count = await aggregate.sum(ctx, {
-      lower: { key: move, inclusive: true },
-      upper: { key: move, inclusive: true },
+      bounds: {
+        lower: { key: move, inclusive: true },
+        upper: { key: move, inclusive: true },
+      },
     });
     return count;
   },
