@@ -1,6 +1,6 @@
 import { components } from "./_generated/api";
 import { DirectAggregate } from "@convex-dev/aggregate";
 
-export const aggregate = new DirectAggregate<string, string>(
+export const aggregate = new DirectAggregate<{ Key: string; Id: string }>(
   components.aggregate
 );
